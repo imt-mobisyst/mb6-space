@@ -3,16 +3,18 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-CURRENT_HOSTNAME="$(hostname)"
+# Create the user ros (or recreate it)
+USERNAME="ros"
+sudo ./bin/initialize-user "$USERNAME"
+
+# Copy background images...
+MACHINENAME="$(hostname)"
 shopt -s nullglob
-IMAGES=(resources/"$CURRENT_HOSTNAME"*.jpg)
+IMAGES=(resources/"$MACHINENAME"*.jpg)
 shopt -u nullglob
 
-if (( ${#IMAGES[@]} == 0 )); then
-    echo "Erreur : aucune image dans resources pour le hostname '$CURRENT_HOSTNAME'." >&2
-    exit 1
-fi
+for img in "${IMAGES[@]}"; do
+    sudo install -o "$USERNAME" -g users -m 0644 "$img" `sudo -u "$USERNAME" xdg-user-dir PICTURES`
+done
 
-sudo ./bin/initialize-user ros
-sudo install -d -o ros -g users /home/ros/Pictures
-sudo install -o ros -g users -m 0644 "${IMAGES[0]}" /home/ros/Pictures/
+exit 1

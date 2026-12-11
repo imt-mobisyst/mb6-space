@@ -107,3 +107,8 @@ source ~/.bashrc
 
 #./bin/set-update-as-a-service
 #./bin/set-parasit-as-a-service
+
+echo "
+                    --- Create ros user ---
+"
+./bin/initialize-ros-user
