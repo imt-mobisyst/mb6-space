@@ -30,12 +30,8 @@ pip install zmq tqdm pytest beautifulsoup4 matplotlib toml toml-cli
 echo "
                     --- Extra softs ---
 "
+./bin/install-extras
 
-## Codium
-curl -L -o ./deps/codium_1.143.17232_amd64.deb \
-  https://github.com/VSCodium/vscodium/releases/download/1.143.17232/codium_1.143.17232_amd64.deb
-sudo dpkg -i ./deps/codium_1.143.17232_amd64.deb
-sudo ln -s /usr/bin/codium /usr/local/bin/code
 
 ## Clone  mb6-space
 echo "
@@ -48,6 +44,7 @@ if [ ! -d "mb6-space" ]; then
   git lfs clone https://github.com/imt-mobisyst/mb6-space.git
 fi
 cd mb6-space
+git lfs pull
 
 # Configure the user environemnt
 echo "
@@ -66,7 +63,7 @@ echo "
 ### Install ROS :
 if [ ! -d "/opt/ros/$ROS_DISTRO" ]; then
     ./bin/install-ros
-end
+fi
 
 echo "
                     --- Station ROS2 Config. ($ROS_DISTRO) ---
