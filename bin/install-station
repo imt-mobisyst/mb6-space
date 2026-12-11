@@ -99,9 +99,6 @@ echo "
 # git clone https://github.com/imt-mobisyst/pkg-multibot
 # pkg-tsim/install
 
-colcon build
-source ~/.bashrc
-
 # Activate services
 #sudo cp deps/install-sudoers-shutdown /etc/sudoers.d/shutdown
 

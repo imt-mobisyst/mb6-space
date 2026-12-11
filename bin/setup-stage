@@ -20,6 +20,7 @@ git clone --branch $ROS_DISTRO https://github.com/tuw-robotics/stage_ros2.git
 cd ..
 
 # And built it.
+source ~/.bashrc
 colcon build --cmake-args -DOpenGL_GL_PREFERENCE=LEGACY --base-paths pkg-stage
 
 echo """

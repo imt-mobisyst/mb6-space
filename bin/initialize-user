@@ -33,7 +33,7 @@ if id "$ROS_USER" &>/dev/null; then
 fi
 
 
-printf "Creation de l'utilisateur '%s'" "$ROS_USER"
+printf "Creation de l'utilisateur '%s'\n" "$ROS_USER"
 useradd --create-home --gid users --shell /bin/bash "$ROS_USER"
 sudo -u "$ROS_USER" xdg-user-dirs-update
 printf '%s:%s\n' "$ROS_USER" "$ROS_USER" | chpasswd
