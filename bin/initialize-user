@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if (( EUID != 0 )); then
+    echo "Erreur : exécutez ce script avec sudo." >&2
+    exit 1
+fi
+
+ROS_USER="${1:-ros}"
+ROS_GROUPS=("dialout" "cdrom" "audio" "video" "plugdev" "input" "render" "netdev")
+
+if (( $# > 1 )); then
+    echo "Usage : sudo $0 [nom_utilisateur]" >&2
+    exit 1
+fi
+
+if [[ ! "$ROS_USER" =~ ^[a-z_][a-z0-9_-]*$ ]] || [[ "$ROS_USER" == "root" ]]; then
+    echo "Erreur : nom d'utilisateur invalide : $ROS_USER" >&2
+    exit 1
+fi
+
+if id "$ROS_USER" &>/dev/null; then
+    old_uid="$(id -u "$ROS_USER")"
+    echo "Suppression de l'utilisateur '$ROS_USER' et de ses fichiers..."
+
+    # Arrêter ses processus avant de supprimer le compte.
+    pkill -KILL -u "$ROS_USER" 2>/dev/null || true
+    userdel --remove "$ROS_USER"
+    rm -rf -- "/home/$ROS_USER" "/var/mail/$ROS_USER" "/run/user/$old_uid"
+
+    # userdel --remove ne supprime que le dossier personnel et la boîte mail.
+    # pour supprimer aussi les fichiers de l'ancien UID ailleurs : find / -ignore_readdir_race \( -path /proc -o -path /sys -o -path /dev \) -o -uid "$old_uid" -delete
+fi
+
+
+printf "Creation de l'utilisateur '%s'" "$ROS_USER"
+useradd --create-home --gid users --shell /bin/bash "$ROS_USER"
+printf '%s:%s\n' "$ROS_USER" "$ROS_USER" | chpasswd
+
+printf "Ajout de '%s' aux groups: " "$ROS_USER"
+for group in "${ROS_GROUPS[@]}"; do
+    printf "%s " "$group"
+    usermod --append --groups "$group" "$ROS_USER"
+done
+printf "\n"
+
+echo "Configure default .bashrc"
+cat >> "/home/$ROS_USER/.bashrc" <<'EOF_BASHRC'
+
+# ROS Environment:
+export ROS_DISTRO="jazzy"
+source /opt/ros/$ROS_DISTRO/setup.bash
+
+# Tunned prompt:
+PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:($ROS_AUTOMATIC_DISCOVERY_RANGE::$ROS_DOMAIN_ID)\[\033[01;34m\]\w\[\033[00m\].\n\$ '
+
+# Go message:
+echo "
+  ---  `hostname` is ready on ROS2-$ROS_DISTRO  ---  `hostname -I`  ---
+"
+EOF_BASHRC

@@ -4,6 +4,10 @@
 export ROS_DISTRO=jazzy
 
 ## Some Softs:
+echo "
+                    --- Preliminary Installs ---
+"
+
 sudo apt update
 sudo apt upgrade -y
 sudo apt install -y zsh git git-lfs davfs2 openssh-server ntpdate \
@@ -15,20 +19,35 @@ sudo apt install -y zsh git git-lfs davfs2 openssh-server ntpdate \
 	latexila pandoc wkhtmltopdf \
 	gimp inkscape
 
+echo "
+                    --- Python packages ---
+"
+
 mkdir ~/.config/pip
 cp ./deps/pip.conf ~/.config/pip/pip.conf
 pip install zmq tqdm pytest beautifulsoup4 matplotlib toml toml-cli
 
+echo "
+                    --- Extra softs ---
+"
+
+## Codium
+curl -L -o ./deps/codium_1.143.17232_amd64.deb \
+  https://github.com/VSCodium/vscodium/releases/download/1.143.17232/codium_1.143.17232_amd64.deb
+sudo dpkg -i ./deps/codium_1.143.17232_amd64.deb
+sudo ln -s /usr/bin/codium /usr/local/bin/code
+
 ## Clone  mb6-space
+echo "
+                    --- Clone if necessary ---
+"
+
 cd
 if [ ! -d "mb6-space" ]; then
   git config --global http.sslverify false
-  git clone https://github.com/imt-mobisyst/mb6-space.git
+  git lfs clone https://github.com/imt-mobisyst/mb6-space.git
 fi
 cd mb6-space
-
-## Some softs not in the official Ubuntu repositories.
-#sudo dpkg -i deps/code_1.79.2-1686734195_amd64.deb
 
 # Configure the user environemnt
 echo "
@@ -40,16 +59,16 @@ git config --global user.email mobisyst@imt-nord-europe.fr
 git config --global credential.helper cache
 git config --global http.sslVerify false
 
-### Install ROS :
-if [ ! -d "/opt/ros/$ROS_DISTRO" ]; then
-    ./bin/install-ros
+echo "
+                    --- Install Ros2 ---
+"
 
 ### Install ROS :
 if [ ! -d "/opt/ros/$ROS_DISTRO" ]; then
     ./bin/install-ros
 
 echo "
-                    --- Install ros default tools (ros-$ROS_DISTRO) ---
+                    --- Station ROS2 Config. ($ROS_DISTRO) ---
 "
 
 sudo apt install -y ros-$ROS_DISTRO-desktop \
@@ -62,8 +81,16 @@ sudo apt install -y ros-$ROS_DISTRO-desktop \
 ./bin/set-mb6-bashrc
 source ~/.bashrc
 
+echo "
+                    --- First Build ---
+"
+
 ### build empty mb6 :
 cd ~/mb6-space && colcon build
+
+echo "
+                    --- Default packages ---
+"
 
 ### install Robot elements :
 ./bin/install-gazebo
@@ -78,17 +105,7 @@ colcon build
 source ~/.bashrc
 
 # Activate services
-sudo cp deps/install-sudoers-shutdown /etc/sudoers.d/shutdown
+#sudo cp deps/install-sudoers-shutdown /etc/sudoers.d/shutdown
 
 #./bin/set-update-as-a-service
-./bin/set-parasit-as-a-service
-
-# Create non admin ros user
-if ! id 'ros' > /dev/null 2>&1; then
-    # python3 -c 'import crypt; print(crypt.crypt("ros"))'
-    sudo useradd -m \
-        -g users -G dialout,cdrom,audio,video,plugdev,input,render,netdev\
-        -p '$6$k./SdE0nf/6jNVfI$2t.Hem07Pe9GZXVkjNfttSSRotXtDUWSLPQOMdw1N9CtQOAxSgrsU2Uom3KjytiLFqbNGZT2srCyKDGmQtNoN/'\
-        -s /bin/bash ros
-    sudo ./bin/set-mb6-bashrc
-fi
+#./bin/set-parasit-as-a-service

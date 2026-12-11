@@ -18,6 +18,7 @@ pkg-extern
 #-----------------
 config.toml
 patches
+*.deb
 
 # System
 #-----------------

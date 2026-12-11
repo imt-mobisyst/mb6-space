@@ -2,11 +2,9 @@
 
 Configure the computer to have an homogene configuration based on **ROS2 Jazzy**.
 
-Install **Ubuntu-24.04 LTS** with *bot* user.
+Install **Ubuntu-24.04 LTS** (ou **Mint 22.04**) with *bot* user.
 
 (Installation minimale, avec mise à jours et logiciels tiers, sur le disque entier)
-
-- Wifi: _IoT IMT Nord Europe_ <!-- `72Hin@R*` -->
 
 
 ## First login:
@@ -16,7 +14,8 @@ Attention, the script also install ROS in _desktop_ configuration.
 
 ```sh
 cd
-git clone https://github.com/imt-mobisyst/mb6-space
+sudo apt install -y git git-lfs
+git lfs clone https://github.com/imt-mobisyst/mb6-space
 cd mb6-spqce
 .bin/install-station
 ```
