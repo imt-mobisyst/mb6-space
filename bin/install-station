@@ -66,6 +66,7 @@ echo "
 ### Install ROS :
 if [ ! -d "/opt/ros/$ROS_DISTRO" ]; then
     ./bin/install-ros
+end
 
 echo "
                     --- Station ROS2 Config. ($ROS_DISTRO) ---
