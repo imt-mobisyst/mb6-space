@@ -91,13 +91,13 @@ echo "
 "
 
 ### install Robot elements :
-./bin/install-gazebo
-./bin/install-realsense
+./bin/setup-gazebo
+./bin/setup-stage
 
 ### install minimal mb6 pkg :
-git clone https://github.com/imt-mobisyst/pkg-basic
-git clone https://github.com/imt-mobisyst/pkg-multibot
-pkg-tsim/install
+# git clone https://github.com/imt-mobisyst/pkg-basic
+# git clone https://github.com/imt-mobisyst/pkg-multibot
+# pkg-tsim/install
 
 colcon build
 source ~/.bashrc
