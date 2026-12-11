@@ -1,19 +1,27 @@
 #!/bin/bash
+echo "
+                    --- Setup Stage ($ROS_DISTRO) ---
+"
 
 # Go to the root directory of the workspace 
 cd `dirname $0`/..
 
-sudo apt install -y git cmake g++ libjpeg8-dev libpng-dev libglu1-mesa-dev libltdl-dev libfltk1.3-dev
+# Install some dependencies...
+sudo apt install -y libfltk1.3-dev \
+    ros-$ROS_DISTRO-desktop \
+    ros-$ROS_DISTRO-marker-msgs \
+    ros-$ROS_DISTRO-ackermann-msgs
+
+# Install Stage...
 mkdir pkg-stage
 cd pkg-stage
 git clone --branch ros2 https://github.com/tuw-robotics/Stage.git
-git clone --branch humble https://github.com/tuw-robotics/stage_ros2.git
+git clone --branch $ROS_DISTRO https://github.com/tuw-robotics/stage_ros2.git
 cd ..
-colcon build --cmake-args -DOpenGL_GL_PREFERENCE=LEGACY --packages-select stage
-source ./bin/run-commands.bash
-colcon build --packages-select stage_ros2
-echo "
-# get started : 
-source ./bin/run-commands.bash
-ros2 launch stage_ros2 stage.launch.py world:=cave
-"
+
+# And built it.
+colcon build --cmake-args -DOpenGL_GL_PREFERENCE=LEGACY --base-paths pkg-stage
+
+echo """
+> Get started with stage: source ./bin/run-commands.bash & ros2 launch stage_ros2 stage.launch.py world:=cave
+"""
